@@ -641,7 +641,12 @@ class EufyBLEController:
         else:
             red, green, blue = self._correct_color(color)
             warm_white = cold_white = 0
-        bulbs = bytes([30]) + bytes(range(30))
+        # The a7 map lists which lights take the colour. A fixed 30 entries
+        # left the rest of a longer string dark (a 70-light E22 lit only its
+        # first 30), so cover however many the controller reports, and never
+        # fewer than the original 30.
+        count = min(254, max(30, self.state.segments or 0))
+        bulbs = bytes([count]) + bytes(range(count))
         payload = (
             base_payload
             + bytes.fromhex("a302264e")
