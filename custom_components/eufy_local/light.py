@@ -164,8 +164,17 @@ class EufyLocalLight(LightEntity):
             self._attr_brightness = round(state.brightness * 255 / 100)
         if state.cloud_id is not None:
             self._attr_effect = PRESETS_BY_CLOUD_ID.get(state.cloud_id)
+            if self._attr_effect is not None:
+                self._clear_color()
         if state.blockout is not None:
             self._attr_extra_state_attributes = {"blockout": list(state.blockout)}
+
+    def _clear_color(self) -> None:
+        # A preset paints its own palette, so the last plain colour no longer
+        # describes the light. Left in place, cards that tint by colour keep
+        # showing it (e.g. red) while a preset is running.
+        self._attr_rgbww_color = None
+        self._attr_rgb_color = None
 
     async def async_update(self) -> None:
         try:
@@ -209,6 +218,7 @@ class EufyLocalLight(LightEntity):
             self._attr_is_on = True
             self._attr_available = True
             self._attr_effect = effect
+            self._clear_color()
             if brightness is not None:
                 self._attr_brightness = brightness
             return
